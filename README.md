@@ -11,10 +11,11 @@ Tema: calcular uma rota de entregas que saia de uma loja, visite todos os locais
 - Caminhamento em largura a partir de um local.
 - Busca exata da menor rota por enumeração das ordens de visita com poda (*branch and bound*), com até 10 locais contando a loja.
 - Cálculo do menor caminho entre dois locais pelo algoritmo de Dijkstra (entrega expressa), sem limite de 10 locais.
-- Testes da lista reaproveitada, do grafo, da rota completa e do Dijkstra.
-- Texto inicial das seções 1 e 2 em [relatorio/Secoes_1_e_2.md](relatorio/Secoes_1_e_2.md).
+- Testes da lista reaproveitada, do grafo, da rota completa, do Dijkstra, do leitor de CSV e do aplicativo no menu.
+- Leitor e validador de arquivos CSV (`src/leitura`) e aplicativo interativo de linha de comando (`src/app`).
+- Texto das seções 1 e 2 em [relatorio/Secoes_1_e_2.md](relatorio/Secoes_1_e_2.md) e das seções 3 e 4 em [relatorio/Secoes_3_e_4.md](relatorio/Secoes_3_e_4.md).
 
-O aplicativo com menu e leitura de arquivo ainda será integrado. O tema e a estratégia precisam ser apresentados ao professor, conforme a etapa 1 do enunciado. Os algoritmos da rota e do menor caminho foram implementados para avaliação; o limite de 10 locais na rota completa é uma escolha desta versão, não uma exigência do professor.
+Os algoritmos da rota e do menor caminho estão integrados ao aplicativo com menu no CMD e leitura de arquivo. O limite de 10 locais na rota completa é uma escolha desta versão, não uma exigência do professor.
 
 ## Bibliotecas reaproveitadas
 
@@ -30,10 +31,19 @@ No CMD, dentro da pasta do projeto, execute cada comando em uma linha:
 
 ```bat
 powershell -NoProfile -ExecutionPolicy Bypass -File .\compilar.ps1
+java -cp bin app.Aplicativo
 java -ea -cp bin testes.TesteLista
 java -ea -cp bin testes.TesteGrafo
 java -ea -cp bin testes.TesteCaixeiroViajante
 java -ea -cp bin testes.TesteDijkstra
+java -ea -cp bin testes.TesteLeitorGrafo
+java -ea -cp bin testes.TesteAplicativo
+```
+
+Também é possível iniciar o menu já carregando um arquivo CSV:
+
+```bat
+java -cp bin app.Aplicativo dados/exemplo_entregas.csv
 ```
 
 No PowerShell, a compilação também pode ser chamada com `./compilar.ps1`.
@@ -84,12 +94,11 @@ Os valores usados como chave não devem ser alterados enquanto estiverem no graf
 
 [dados/exemplo_entregas.csv](dados/exemplo_entregas.csv) é uma proposta de entrada para o aplicativo. Cada linha `VERTICE;nome` cadastra um local. Cada linha `ARESTA;origem;destino;peso` cadastra uma ligação nos dois sentidos. Os vértices vêm antes das arestas. Use UTF-8, ponto decimal e nomes sem ponto e vírgula. A loja de partida pode ser escolhida no menu.
 
-O arquivo contém quatro locais e seis ligações. A menor distância saindo de `Loja` é 80: `Loja -> A -> C -> B -> Loja`, ou o caminho inverso. Esse resultado é conferido em `TesteCaixeiroViajante`; o leitor do arquivo ainda não está implementado.
+O arquivo contém quatro locais e seis ligações. A menor distância saindo de `Loja` é 80: `Loja -> A -> C -> B -> Loja`, ou o caminho inverso. Esse resultado é conferido em `TesteCaixeiroViajante`, `TesteLeitorGrafo` e `TesteAplicativo`.
 
 ## Próxima integração do grupo
 
-- Matheus: leitura do arquivo, menu com as duas operações (rota completa de entregas e entrega expressa entre dois locais via Dijkstra), inclusão posterior de vértices e arestas, escolha da loja/destino e exibição da rota. Separar apresentação e leitura de dados da biblioteca.
-- Levi: combinar uma contribuição de código (por exemplo, leitor/validador do CSV e testes de integração), preparar casos de entrada e consolidar o relatório com os textos dos integrantes.
-- Grupo: confirmar a divisão efetiva das tarefas e a aprovação do tema e da estratégia; completar as seções 3, 4 e 5 conforme o aplicativo final.
+- Matheus (concluído): leitor/validador de CSV (`src/leitura`), menu no CMD (`src/app`) com rota completa, entrega expressa, caminhamento em largura e inclusão posterior de locais e ligações, testes básicos do leitor/menu e seções 3 e 4 do relatório em [relatorio/Secoes_3_e_4.md](relatorio/Secoes_3_e_4.md).
+- Levi: preparar arquivos de exemplo com rotas e distâncias esperadas, executar testes de integração pelo menu, escrever a seção 5 e consolidar o PDF final do relatório.
 
 Os slides disponíveis de árvore geradora mínima, Dijkstra e Ford-Fulkerson foram consultados. A classe `Dijkstra` segue a abordagem dos slides da Semana 10 (conjunto de nós rotulados, vetor de distâncias e predecessores). Os slides não contêm uma classe Java pronta para o grafo básico nem a busca exata do Caixeiro Viajante, que foram implementados no projeto.
