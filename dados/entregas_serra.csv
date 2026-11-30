@@ -1,0 +1,27 @@
+VERTICE;Loja
+VERTICE;Colina de Laranjeiras
+VERTICE;Valparaiso
+VERTICE;Barcelona
+VERTICE;Feu Rosa
+VERTICE;Jacaraipe
+VERTICE;Manguinhos
+VERTICE;Carapina
+VERTICE;Novo Horizonte
+VERTICE;Serra Sede
+ARESTA;Loja;Colina de Laranjeiras;2.5
+ARESTA;Loja;Valparaiso;3.2
+ARESTA;Loja;Barcelona;4.1
+ARESTA;Loja;Carapina;6.4
+ARESTA;Loja;Jacaraipe;8.8
+ARESTA;Loja;Serra Sede;10.5
+ARESTA;Colina de Laranjeiras;Valparaiso;2.8
+ARESTA;Colina de Laranjeiras;Serra Sede;9.0
+ARESTA;Valparaiso;Barcelona;3.6
+ARESTA;Valparaiso;Novo Horizonte;5.0
+ARESTA;Barcelona;Feu Rosa;2.9
+ARESTA;Barcelona;Serra Sede;8.3
+ARESTA;Feu Rosa;Jacaraipe;4.2
+ARESTA;Jacaraipe;Manguinhos;6.7
+ARESTA;Manguinhos;Carapina;7.5
+ARESTA;Manguinhos;Novo Horizonte;6.1
+ARESTA;Carapina;Novo Horizonte;2.7

@@ -4,6 +4,10 @@ import java.util.Scanner;
 
 /** Ponto de entrada do aplicativo de linha de comando para planejamento de entregas. */
 public class Aplicativo {
+    /**
+     * Abre o menu usando o teclado e o console.
+     * @param args opcional: caminho de um arquivo CSV a ser carregado antes de exibir o menu
+     */
     public static void main(String[] args) {
         Scanner entrada = new Scanner(System.in);
         MenuEntregas menu = new MenuEntregas(entrada, System.out);

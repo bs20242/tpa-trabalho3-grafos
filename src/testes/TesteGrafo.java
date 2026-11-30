@@ -3,6 +3,11 @@ package testes;
 import colecao.ListaEncadeada;
 import grafos.Grafo;
 
+/**
+ * Testes do Grafo: vertices sem repeticao, arestas nos dois sentidos, rejeicao de
+ * lacos, repeticoes e pesos invalidos, e caminhamento em largura com ciclos e componentes desconexos.
+ * Execute com: java -ea -cp bin testes.TesteGrafo
+ */
 public class TesteGrafo {
     public static void main(String[] args) {
         boolean habilitadas = false;
