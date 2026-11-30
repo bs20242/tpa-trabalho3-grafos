@@ -12,13 +12,27 @@ import java.util.Scanner;
 import leitura.ArquivoInvalidoException;
 import leitura.LeitorGrafo;
 
-/** Interface de linha de comando (CMD) para gerenciar locais, ligacoes e calcular rotas de entrega. */
+/**
+ * Interface de linha de comando (CMD) para gerenciar locais, ligacoes e calcular rotas de entrega.
+ *
+ * Camada de apresentacao: le as opcoes do usuario, valida o que foi digitado, aciona a
+ * camada de leitura (LeitorGrafo) e a biblioteca de grafos e formata as respostas.
+ * Nenhum algoritmo de grafos e implementado aqui.
+ *
+ * Entrada e saida sao recebidas no construtor (e nao usadas diretamente como System.in
+ * e System.out) para que os testes possam simular um usuario digitando no menu.
+ */
 public class MenuEntregas {
     private final Scanner entrada;
     private final PrintStream saida;
-    private Grafo<String> grafo;
-    private String arquivoAtual;
+    private Grafo<String> grafo;          // mapa atual (substituido apenas quando um arquivo e lido com sucesso)
+    private String arquivoAtual;          // ultimo arquivo carregado, exibido no cabecalho do menu
 
+    /**
+     * Cria o menu com um mapa vazio.
+     * @param entrada de onde as opcoes sao lidas (teclado ou texto simulado nos testes)
+     * @param saida onde as mensagens sao impressas
+     */
     public MenuEntregas(Scanner entrada, PrintStream saida) {
         if (entrada == null || saida == null) {
             throw new IllegalArgumentException("Informe fluxos de entrada e saida validos.");
@@ -82,6 +96,7 @@ public class MenuEntregas {
         }
     }
 
+    /** Mostra o resumo do mapa carregado e a lista de opcoes. */
     private void exibirMenu() {
         saida.println();
         saida.println("----------------------------------------------");
@@ -105,6 +120,7 @@ public class MenuEntregas {
         saida.println("0 - Sair");
     }
 
+    /** Opcao 1: pede o caminho de um CSV e tenta carrega-lo. */
     private void opcaoCarregarArquivo() {
         String caminho = lerLinha("Caminho do arquivo CSV (ex.: dados/exemplo_entregas.csv): ");
         if (caminho == null) {
@@ -118,6 +134,10 @@ public class MenuEntregas {
         carregarArquivo(caminho);
     }
 
+    /**
+     * Le o arquivo em um grafo novo e so entao substitui o mapa atual.
+     * Se a leitura falhar, o mapa anterior continua em uso.
+     */
     private void carregarArquivo(String caminho) {
         try {
             Grafo<String> novoGrafo = LeitorGrafo.carregar(caminho);
@@ -140,6 +160,7 @@ public class MenuEntregas {
         }
     }
 
+    /** Opcao 2: lista os locais e cada ligacao uma unica vez (pares i < j), com sua distancia. */
     private void opcaoListarMapa() {
         if (grafo.quantidadeVertices() == 0) {
             saida.println("O mapa esta vazio. Carregue um arquivo CSV ou adicione locais primeiro.");
@@ -172,6 +193,7 @@ public class MenuEntregas {
         }
     }
 
+    /** Opcao 3: acrescenta um vertice ao mapa atual (inclusive depois da leitura do arquivo). */
     private void opcaoAdicionarLocal() {
         String nome = lerLinha("Nome do novo local: ");
         if (nome == null) {
@@ -205,6 +227,11 @@ public class MenuEntregas {
         }
     }
 
+    /**
+     * Opcao 4: acrescenta uma aresta entre dois locais ja cadastrados.
+     * Cada problema recebe uma mensagem propria antes de chamar o grafo.
+     * Diferente do arquivo CSV, aqui a distancia aceita virgula ou ponto decimal.
+     */
     private void opcaoAdicionarLigacao() {
         if (grafo.quantidadeVertices() < 2) {
             saida.println("Erro: cadastre pelo menos 2 locais antes de adicionar uma ligacao.");
@@ -275,6 +302,7 @@ public class MenuEntregas {
         );
     }
 
+    /** Opcao 5: mostra os locais alcancaveis a partir de um local, na ordem da busca em largura. */
     private void opcaoCaminhamentoEmLargura() {
         if (grafo.quantidadeVertices() == 0) {
             saida.println("Erro: o mapa esta vazio. Carregue um arquivo ou adicione locais primeiro.");
@@ -303,6 +331,10 @@ public class MenuEntregas {
         saida.println("(O caminhamento em largura verifica alcance, sem minimizar distancias.)");
     }
 
+    /**
+     * Opcao 6: rota completa de entregas (Caixeiro Viajante).
+     * O limite de locais e verificado antes de pedir a loja, para orientar o usuario a usar a opcao 7.
+     */
     private void opcaoRotaCompleta() {
         if (grafo.quantidadeVertices() == 0) {
             saida.println("Erro: o mapa esta vazio. Carregue um arquivo ou adicione locais primeiro.");
@@ -360,6 +392,7 @@ public class MenuEntregas {
         saida.println("Distancia total: " + formatarDistancia(rota.getDistanciaTotal()) + " km");
     }
 
+    /** Opcao 7: entrega expressa, o menor caminho entre dois locais (Dijkstra), sem limite de locais. */
     private void opcaoEntregaExpressa() {
         if (grafo.quantidadeVertices() == 0) {
             saida.println("Erro: o mapa esta vazio. Carregue um arquivo ou adicione locais primeiro.");
@@ -415,6 +448,10 @@ public class MenuEntregas {
         saida.println("Distancia total: " + formatarDistancia(rota.getDistanciaTotal()) + " km");
     }
 
+    /**
+     * Imprime cada trecho consecutivo da rota com a distancia da ligacao usada.
+     * @param destacarVolta true na rota completa, para marcar o ultimo trecho como volta a loja
+     */
     private void exibirTrechos(Rota<String> rota, boolean destacarVolta) {
         String[] passos = extrairPassos(rota);
         if (passos.length <= 1) {
@@ -437,6 +474,7 @@ public class MenuEntregas {
         }
     }
 
+    /** Formata a rota como "A -> B -> C". */
     private String formatarSequencia(Rota<String> rota) {
         StringBuilder sb = new StringBuilder();
         boolean primeiro = true;
@@ -450,6 +488,7 @@ public class MenuEntregas {
         return sb.toString();
     }
 
+    /** Copia a rota para um vetor (duas passagens: contar e preencher) para acessar trechos por posicao. */
     private String[] extrairPassos(Rota<String> rota) {
         int quantidade = 0;
         for (String ignored : rota) {
@@ -463,6 +502,7 @@ public class MenuEntregas {
         return passos;
     }
 
+    /** Copia os nomes dos locais para um vetor, usado na listagem do mapa. */
     private String[] extrairVertices() {
         ListaEncadeada<String> lista = grafo.obterVertices();
         String[] locais = new String[lista.quantidadeNos()];
@@ -473,10 +513,15 @@ public class MenuEntregas {
         return locais;
     }
 
+    /**
+     * Procura o local ignorando maiusculas e minusculas.
+     * @return o nome exatamente como foi cadastrado (ex.: "loja" -> "Loja"), ou null se nao existir
+     */
     private String localizarLocal(String nome) {
         return grafo.obterVertices().pesquisar(nome);
     }
 
+    /** Exibe o texto de pedido e le uma linha. Retorna null quando a entrada termina (fim do arquivo/Ctrl+Z). */
     private String lerLinha(String prompt) {
         saida.print(prompt);
         saida.flush();
@@ -486,6 +531,7 @@ public class MenuEntregas {
         return entrada.nextLine();
     }
 
+    /** Remove aspas externas, comuns quando o usuario cola um caminho copiado do Explorador do Windows. */
     private static String limparAspas(String texto) {
         if (texto == null) {
             return "";
@@ -501,6 +547,10 @@ public class MenuEntregas {
         return limpo;
     }
 
+    /**
+     * Formata distancias sem casas decimais desnecessarias (80 em vez de 80.0; 22.1 em vez de 22.0999999).
+     * Usa no maximo 4 casas, o que tambem esconde o arredondamento da soma de valores float.
+     */
     static String formatarDistancia(double valor) {
         if (valor == Math.rint(valor) && Math.abs(valor) < Long.MAX_VALUE) {
             return Long.toString((long) valor);

@@ -2,9 +2,25 @@ package grafos;
 
 import colecao.ListaEncadeada;
 
-/** Menor caminho entre dois locais usando pesos nao negativos (Dijkstra). */
+/**
+ * Menor caminho entre dois locais usando pesos nao negativos (Dijkstra).
+ *
+ * Segue a formulacao dos slides da disciplina: a cada passo, o vertice ainda nao
+ * rotulado com a menor distancia estimada e rotulado (sua distancia passa a ser
+ * definitiva) e as estimativas dos seus vizinhos sao atualizadas (relaxamento).
+ * Com pesos nao negativos, nenhum caminho que passe por um vertice ainda nao
+ * rotulado pode ficar menor que a distancia ja fixada.
+ *
+ * Complexidade: O(V^2). Sao ate V iteracoes; em cada uma, a escolha do proximo
+ * vertice e o relaxamento percorrem V posicoes da matriz de pesos.
+ */
 public class Dijkstra {
-    /** Retorna null quando nao existe caminho ligando origem e destino. */
+    /**
+     * Calcula o menor caminho entre origem e destino.
+     * Retorna null quando nao existe caminho ligando origem e destino.
+     * @return a rota da origem ao destino ou null se o destino nao for alcancavel
+     * @throws IllegalArgumentException para grafo nulo, origem ausente ou destino ausente
+     */
     public static <T> Rota<T> calcular(Grafo<T> grafo, T origem, T destino) {
         if (grafo == null) throw new IllegalArgumentException("Informe um grafo.");
         int indiceOrigem = grafo.indiceDe(origem);
@@ -12,12 +28,14 @@ public class Dijkstra {
         int indiceDestino = grafo.indiceDe(destino);
         if (indiceDestino < 0) throw new IllegalArgumentException("O destino nao esta no grafo.");
 
+        // Vetores indexados pelo indice interno de cada vertice.
         float[][] pesos = grafo.matrizPesos();
         int n = pesos.length;
-        double[] distancias = new double[n];
-        int[] predecessores = new int[n];
-        boolean[] rotulados = new boolean[n];
+        double[] distancias = new double[n];   // menor distancia conhecida desde a origem
+        int[] predecessores = new int[n];      // vertice anterior no melhor caminho (-1 = nenhum)
+        boolean[] rotulados = new boolean[n];  // true quando a distancia ja e definitiva
 
+        // Inicializacao: apenas a origem tem distancia conhecida (zero).
         for (int i = 0; i < n; i++) {
             distancias[i] = Double.POSITIVE_INFINITY;
             predecessores[i] = -1;
@@ -25,11 +43,15 @@ public class Dijkstra {
         distancias[indiceOrigem] = 0;
 
         for (int passo = 0; passo < n; passo++) {
+            // Escolhe o vertice nao rotulado mais proximo da origem.
             int atual = proximoMaisProximo(distancias, rotulados);
+            // -1: os vertices restantes sao inalcancaveis a partir da origem.
             if (atual == -1) break;
             rotulados[atual] = true;
+            // A distancia do destino ja e definitiva; nao e preciso continuar.
             if (atual == indiceDestino) break;
 
+            // Relaxamento: verifica se passar por "atual" encurta o caminho ate cada vizinho.
             for (int vizinho = 0; vizinho < n; vizinho++) {
                 if (!rotulados[vizinho] && Float.isFinite(pesos[atual][vizinho])) {
                     double estimativa = distancias[atual] + pesos[atual][vizinho];
@@ -43,11 +65,13 @@ public class Dijkstra {
 
         if (!Double.isFinite(distancias[indiceDestino])) return null;
 
+        // Reconstroi o caminho seguindo os predecessores do destino ate a origem (ordem invertida).
         int[] invertido = new int[n];
         int quantidade = 0;
         for (int cursor = indiceDestino; cursor != -1; cursor = predecessores[cursor]) {
             invertido[quantidade++] = cursor;
         }
+        // Desinverte para obter a ordem origem -> destino.
         int[] caminho = new int[quantidade];
         for (int i = 0; i < quantidade; i++) {
             caminho[i] = invertido[quantidade - 1 - i];
@@ -57,6 +81,7 @@ public class Dijkstra {
         return new Rota<>(percurso, distancias[indiceDestino]);
     }
 
+    /** @return indice do vertice nao rotulado com menor distancia finita, ou -1 se nao houver. O(V). */
     private static int proximoMaisProximo(double[] distancias, boolean[] rotulados) {
         int escolhido = -1;
         double menor = Double.POSITIVE_INFINITY;

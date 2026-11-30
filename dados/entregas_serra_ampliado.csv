@@ -1,0 +1,44 @@
+VERTICE;Loja
+VERTICE;Colina de Laranjeiras
+VERTICE;Valparaiso
+VERTICE;Barcelona
+VERTICE;Feu Rosa
+VERTICE;Jacaraipe
+VERTICE;Manguinhos
+VERTICE;Carapina
+VERTICE;Novo Horizonte
+VERTICE;Serra Sede
+VERTICE;Morada de Laranjeiras
+VERTICE;Jardim Limoeiro
+VERTICE;Andre Carloni
+VERTICE;Civit II
+VERTICE;Bicanga
+VERTICE;Nova Almeida
+ARESTA;Loja;Colina de Laranjeiras;2.5
+ARESTA;Loja;Valparaiso;3.2
+ARESTA;Loja;Barcelona;4.1
+ARESTA;Loja;Carapina;6.4
+ARESTA;Loja;Jacaraipe;8.8
+ARESTA;Loja;Serra Sede;10.5
+ARESTA;Colina de Laranjeiras;Valparaiso;2.8
+ARESTA;Colina de Laranjeiras;Serra Sede;9.0
+ARESTA;Valparaiso;Barcelona;3.6
+ARESTA;Valparaiso;Novo Horizonte;5.0
+ARESTA;Barcelona;Feu Rosa;2.9
+ARESTA;Barcelona;Serra Sede;8.3
+ARESTA;Feu Rosa;Jacaraipe;4.2
+ARESTA;Jacaraipe;Manguinhos;6.7
+ARESTA;Manguinhos;Carapina;7.5
+ARESTA;Manguinhos;Novo Horizonte;6.1
+ARESTA;Carapina;Novo Horizonte;2.7
+ARESTA;Morada de Laranjeiras;Colina de Laranjeiras;1.9
+ARESTA;Morada de Laranjeiras;Jardim Limoeiro;2.4
+ARESTA;Jardim Limoeiro;Carapina;3.1
+ARESTA;Andre Carloni;Novo Horizonte;2.2
+ARESTA;Andre Carloni;Civit II;3.4
+ARESTA;Civit II;Serra Sede;6.2
+ARESTA;Civit II;Valparaiso;4.4
+ARESTA;Bicanga;Manguinhos;3.9
+ARESTA;Bicanga;Carapina;5.8
+ARESTA;Nova Almeida;Jacaraipe;7.4
+ARESTA;Nova Almeida;Serra Sede;14.8

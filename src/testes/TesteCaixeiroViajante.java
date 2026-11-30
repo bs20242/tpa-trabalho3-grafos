@@ -4,6 +4,11 @@ import grafos.CaixeiroViajante;
 import grafos.Grafo;
 import grafos.Rota;
 
+/**
+ * Testes da rota completa (Caixeiro Viajante): menor ciclo no exemplo da loja (80),
+ * ausencia de rota, casos com 1 e 2 locais, poda em grafo completo e limite de 10 locais.
+ * Execute com: java -ea -cp bin testes.TesteCaixeiroViajante
+ */
 public class TesteCaixeiroViajante {
     public static void main(String[] args) {
         boolean habilitadas = false;

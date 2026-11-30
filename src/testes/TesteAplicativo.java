@@ -6,6 +6,11 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
+/**
+ * Testes do menu com entrada simulada: fluxo completo sobre o arquivo de exemplo,
+ * inclusao de local e ligacao, erros de arquivo e de local e limite de 10 locais.
+ * Execute a partir da raiz do projeto: java -ea -cp bin testes.TesteAplicativo
+ */
 public class TesteAplicativo {
     public static void main(String[] args) throws Exception {
         boolean habilitadas = false;

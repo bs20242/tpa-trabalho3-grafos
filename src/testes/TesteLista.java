@@ -4,6 +4,11 @@ import colecao.IColecao;
 import colecao.ListaEncadeada;
 import java.util.Comparator;
 
+/**
+ * Testes da ListaEncadeada reaproveitada: modos ordenado e nao ordenado,
+ * busca, remocao, contador de elementos, toString e percurso com Iterator.
+ * Execute com: java -ea -cp bin testes.TesteLista
+ */
 public class TesteLista {
     public static void main(String[] args) {
         boolean assertionsAtivas = false;

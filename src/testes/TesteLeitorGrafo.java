@@ -11,6 +11,11 @@ import java.io.StringReader;
 import leitura.ArquivoInvalidoException;
 import leitura.LeitorGrafo;
 
+/**
+ * Testes da camada de leitura: arquivo de exemplo, BOM e linhas em branco,
+ * arquivo inexistente ou caminho invalido e cada formato invalido com o numero da linha.
+ * Execute a partir da raiz do projeto: java -ea -cp bin testes.TesteLeitorGrafo
+ */
 public class TesteLeitorGrafo {
     public static void main(String[] args) throws Exception {
         boolean habilitadas = false;

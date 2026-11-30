@@ -10,7 +10,19 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/** Le e valida arquivos CSV de locais e ligacoes, montando um Grafo<String>. */
+/**
+ * Le e valida arquivos CSV de locais e ligacoes, montando um Grafo<String>.
+ *
+ * Camada de leitura: conhece o formato do arquivo, mas nao o menu. Formato esperado
+ * (UTF-8, separador ";" e ponto decimal), com os vertices declarados antes das arestas:
+ * <pre>
+ * VERTICE;nome
+ * ARESTA;origem;destino;peso
+ * </pre>
+ * Qualquer problema interrompe a leitura com ArquivoInvalidoException, informando
+ * o numero da linha. Como o grafo so e devolvido no final, um arquivo invalido
+ * nunca produz um grafo parcialmente carregado.
+ */
 public class LeitorGrafo {
     private static final String SEPARADOR = ";";
     private static final String TIPO_VERTICE = "VERTICE";
@@ -47,12 +59,14 @@ public class LeitorGrafo {
             throw new IllegalArgumentException("Informe um leitor valido.");
         }
 
+        // Nomes iguais com diferenca apenas de maiusculas/minusculas representam o mesmo local.
         Grafo<String> grafo = new Grafo<>(String.CASE_INSENSITIVE_ORDER);
         String linha;
         int numeroLinha = 0;
 
         while ((linha = leitor.readLine()) != null) {
             numeroLinha++;
+            // Editores do Windows podem gravar o marcador BOM no inicio de arquivos UTF-8.
             if (numeroLinha == 1 && linha.startsWith("\uFEFF")) {
                 linha = linha.substring(1);
             }
@@ -60,6 +74,7 @@ public class LeitorGrafo {
                 continue;
             }
 
+            // O limite -1 preserva colunas vazias no final, para que sejam rejeitadas na validacao.
             String[] partes = linha.split(SEPARADOR, -1);
             String tipo = partes[0].trim();
 
@@ -82,6 +97,7 @@ public class LeitorGrafo {
         return grafo;
     }
 
+    /** Valida uma linha VERTICE;nome e cadastra o local, rejeitando nome vazio ou repetido. */
     private static void processarVertice(Grafo<String> grafo, String[] partes, int numeroLinha)
             throws ArquivoInvalidoException {
         if (partes.length != 2) {
@@ -100,6 +116,11 @@ public class LeitorGrafo {
         }
     }
 
+    /**
+     * Valida uma linha ARESTA;origem;destino;peso e cadastra a ligacao.
+     * As verificacoes sao feitas antes de chamar o grafo para que cada erro
+     * tenha uma mensagem especifica (laco, local nao declarado, ligacao repetida).
+     */
     private static void processarAresta(Grafo<String> grafo, String[] partes, int numeroLinha)
             throws ArquivoInvalidoException {
         if (partes.length != 4) {
@@ -148,7 +169,9 @@ public class LeitorGrafo {
         }
     }
 
+    /** Converte o texto da distancia em float finito e nao negativo, exigindo ponto decimal. */
     private static float converterPeso(String pesoTexto, int numeroLinha) throws ArquivoInvalidoException {
+        // A virgula e rejeitada com uma mensagem propria, pois e o erro mais comum em planilhas em portugues.
         if (pesoTexto.indexOf(',') >= 0) {
             throw new ArquivoInvalidoException(
                 numeroLinha,
@@ -173,6 +196,7 @@ public class LeitorGrafo {
         return peso;
     }
 
+    /** @return true se o local ja foi declarado (comparacao sem diferenciar maiusculas e minusculas) */
     private static boolean localExiste(Grafo<String> grafo, String nome) {
         return grafo.obterVertices().pesquisar(nome) != null;
     }

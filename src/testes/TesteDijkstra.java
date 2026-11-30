@@ -4,6 +4,12 @@ import grafos.Dijkstra;
 import grafos.Grafo;
 import grafos.Rota;
 
+/**
+ * Testes da entrega expressa (Dijkstra): caminho indireto mais curto que o direto,
+ * relaxamento em varias etapas, origem igual ao destino, destino inalcancavel,
+ * pesos zero e fracionarios, grafo acima de 10 locais e entradas invalidas.
+ * Execute com: java -ea -cp bin testes.TesteDijkstra
+ */
 public class TesteDijkstra {
     public static void main(String[] args) {
         boolean habilitadas = false;

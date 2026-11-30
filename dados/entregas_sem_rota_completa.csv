@@ -1,0 +1,10 @@
+VERTICE;Loja
+VERTICE;Centro
+VERTICE;Bairro Norte
+VERTICE;Bairro Sul
+VERTICE;Distrito Industrial
+VERTICE;Sitio Isolado
+ARESTA;Loja;Centro;3
+ARESTA;Centro;Bairro Norte;4.5
+ARESTA;Centro;Bairro Sul;2
+ARESTA;Bairro Sul;Distrito Industrial;6
