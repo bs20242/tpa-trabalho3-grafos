@@ -17,8 +17,9 @@ import java.util.Comparator;
  * nomes de locais comparados sem diferenciar maiusculas e minusculas).
  *
  * Cada vertice tambem recebe um indice sequencial (0, 1, 2, ...) no momento da
- * insercao. Esse indice permite usar vetores comuns para marcar visitados e
- * montar a matriz de pesos usada pelos algoritmos de rota.
+ * insercao. Esse indice permite usar vetores comuns para marcar visitados,
+ * montar a matriz de pesos usada pelo Caixeiro Viajante e copiar as listas de
+ * adjacencia para os vetores usados pelo Dijkstra.
  *
  * @param <T> tipo do valor armazenado em cada vertice
  */
@@ -128,8 +129,9 @@ public class Grafo<T> {
      * Monta uma matriz auxiliar V x V com o peso de cada ligacao direta
      * (infinito positivo quando nao ha ligacao). Custo O(V^2): preenche a matriz
      * e percorre cada lista de adjacencia uma unica vez.
-     * Os algoritmos de rota consultam pesos muitas vezes; com a matriz cada
-     * consulta passa a custar O(1), em vez de percorrer a lista de vizinhos.
+     * Usada pelo Caixeiro Viajante, que consulta o peso de pares quaisquer muitas
+     * vezes; com a matriz cada consulta passa a custar O(1), em vez de percorrer a
+     * lista de vizinhos. Como esse calculo e limitado a poucos locais, a matriz e pequena.
      * O grafo continua armazenado em listas; a matriz existe apenas durante o calculo.
      */
     float[][] matrizPesos() {
@@ -146,6 +148,26 @@ public class Grafo<T> {
             }
         }
         return matriz;
+    }
+
+    /**
+     * Copia as listas de adjacencia para vetores indexados pelo indice interno:
+     * vizinhos[i] recebe os indices dos vizinhos de i e pesos[i] os pesos na mesma posicao.
+     * Usada pelo Dijkstra, que so precisa percorrer os vizinhos reais de cada vertice.
+     * Custo O(V + E) de tempo e de memoria, contra O(V^2) da matriz de pesos.
+     */
+    void preencherAdjacencia(int[][] vizinhos, float[][] pesos) {
+        for (Vertice<T> vertice : vertices) {
+            int grau = vertice.vizinhos.quantidadeNos();
+            vizinhos[vertice.indice] = new int[grau];
+            pesos[vertice.indice] = new float[grau];
+            int posicao = 0;
+            for (Aresta<T> aresta : vertice.vizinhos) {
+                vizinhos[vertice.indice][posicao] = aresta.destino.indice;
+                pesos[vertice.indice][posicao] = aresta.peso;
+                posicao++;
+            }
+        }
     }
 
     /** Converte uma sequencia de indices internos na lista dos valores correspondentes, na mesma ordem. */

@@ -11,8 +11,11 @@ import colecao.ListaEncadeada;
  * Com pesos nao negativos, nenhum caminho que passe por um vertice ainda nao
  * rotulado pode ficar menor que a distancia ja fixada.
  *
- * Complexidade: O(V^2). Sao ate V iteracoes; em cada uma, a escolha do proximo
- * vertice e o relaxamento percorrem V posicoes da matriz de pesos.
+ * Complexidade: O(V^2 + E) de tempo e O(V + E) de memoria. Sao ate V iteracoes;
+ * em cada uma, a escolha do proximo vertice percorre o vetor de distancias (O(V)).
+ * O relaxamento percorre apenas os vizinhos reais do vertice escolhido, copiados
+ * das listas de adjacencia; somando todas as iteracoes, cada aresta e vista no
+ * maximo duas vezes (O(E)). Nao e montada a matriz V x V de pesos.
  */
 public class Dijkstra {
     /**
@@ -29,8 +32,12 @@ public class Dijkstra {
         if (indiceDestino < 0) throw new IllegalArgumentException("O destino nao esta no grafo.");
 
         // Vetores indexados pelo indice interno de cada vertice.
-        float[][] pesos = grafo.matrizPesos();
-        int n = pesos.length;
+        // Usa as listas de adjacencia (O(V + E) de memoria) em vez da matriz V x V:
+        // vizinhos[i] guarda os indices dos vizinhos de i e pesos[i] os pesos na mesma posicao.
+        int n = grafo.quantidadeVertices();
+        int[][] vizinhos = new int[n][];
+        float[][] pesos = new float[n][];
+        grafo.preencherAdjacencia(vizinhos, pesos);
         double[] distancias = new double[n];   // menor distancia conhecida desde a origem
         int[] predecessores = new int[n];      // vertice anterior no melhor caminho (-1 = nenhum)
         boolean[] rotulados = new boolean[n];  // true quando a distancia ja e definitiva
@@ -52,9 +59,11 @@ public class Dijkstra {
             if (atual == indiceDestino) break;
 
             // Relaxamento: verifica se passar por "atual" encurta o caminho ate cada vizinho.
-            for (int vizinho = 0; vizinho < n; vizinho++) {
-                if (!rotulados[vizinho] && Float.isFinite(pesos[atual][vizinho])) {
-                    double estimativa = distancias[atual] + pesos[atual][vizinho];
+            // Percorre apenas os vizinhos reais de "atual" (grau do vertice, e nao V posicoes).
+            for (int k = 0; k < vizinhos[atual].length; k++) {
+                int vizinho = vizinhos[atual][k];
+                if (!rotulados[vizinho]) {
+                    double estimativa = distancias[atual] + pesos[atual][k];
                     if (estimativa < distancias[vizinho]) {
                         distancias[vizinho] = estimativa;
                         predecessores[vizinho] = atual;
