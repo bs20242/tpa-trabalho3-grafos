@@ -576,24 +576,4 @@ O código-fonte, os arquivos de exemplo e este relatório estão em:
 
 ### 5.3. Uso de LLM no desenvolvimento
 
-O quadro abaixo resume o uso de ferramentas de LLM em cada etapa. A etapa final é detalhada em seguida.
-
-| Etapa | Integrante | Ferramenta(s) | Como foi usada | Resultado obtido |
-|---|---|---|---|---|
-| Biblioteca e seções 1 e 2 | Bernardo | <mark>[A PREENCHER]</mark> | <mark>[A PREENCHER]</mark> | <mark>[A PREENCHER]</mark> |
-| Leitura, menu e seções 3 e 4 | Matheus | <mark>[A PREENCHER]</mark> | <mark>[A PREENCHER]</mark> | <mark>[A PREENCHER]</mark> |
-| Finalização e seção 5 | Levi | Claude Code (Anthropic), modelo Claude Opus 5.5, como extensão do VS Code | Diagnóstico do que faltava, arquivos de exemplo, teste de integração, comentários, redação do relatório e análise de desempenho, com verificação por compilação e testes | Itens pendentes concluídos; Dijkstra sem a matriz `V x V`; 7 testes passando; erros da ferramenta encontrados e corrigidos na revisão (ver abaixo) |
-
-**Ferramenta usada na etapa final.** Claude Code é um assistente de programação da Anthropic. Foi usado como extensão do Visual Studio Code, com o modelo Claude Opus 5.5. Nessa forma de uso, a ferramenta trabalha diretamente na pasta do projeto: lê os arquivos, executa comandos (compilação, testes, scripts) e edita arquivos.
-
-**Processo.**
-
-1. *Pedido inicial.* O enunciado em PDF foi enviado junto com o pedido de continuar e finalizar o trabalho sem alterar a estrutura do código.
-2. *Diagnóstico.* A ferramenta leu o código, o relatório parcial e o histórico de commits, compilou o projeto e executou os seis testes existentes, que passaram. Comparando o projeto com o enunciado, concluiu que faltavam os itens planejados para o Levi no `README.md`: arquivos de exemplo com resultados esperados, testes de integração pelo menu, a seção 5 e o relatório consolidado. Também apontou que parte das classes tinha poucos comentários, o que o enunciado exige.
-3. *Arquivos de exemplo.* Os resultados esperados dos novos arquivos foram calculados por um script auxiliar em Python, independente do código Java: força bruta sobre todas as ordens de visita para a rota completa e Floyd-Warshall para os menores caminhos. O script também confirmou que cada menor caminho usado nos testes é único. Só depois os valores foram comparados com a saída do aplicativo, e coincidiram.
-4. *Teste de integração.* `TesteIntegracao` simula um usuário digitando no menu em quatro cenários. Para confirmar que as verificações realmente detectam erros, uma cópia do teste com um valor esperado alterado de propósito (29.6 km em vez de 29.5 km) foi executada e falhou no ponto esperado.
-5. *Comentários.* Foram acrescentados comentários e Javadoc em todas as camadas, sem alterar instruções. Para comprovar, o projeto foi compilado sem informações de depuração (`javac -g:none`) antes e depois das alterações e os arquivos `.class` foram comparados por hash SHA-256: as 23 classes existentes ficaram idênticas byte a byte, e a única diferença é a nova classe `TesteIntegracao`.
-6. *Relatório.* A ferramenta redigiu a seção 5, atualizou os trechos das seções 1 a 4 que ainda se referiam a etapas futuras, acrescentou ao manual os novos arquivos e exemplos (com saídas copiadas de execuções reais do aplicativo) e gerou este PDF.
-7. *Análise de desempenho.* Com o trabalho finalizado, foi pedida uma análise do código do ponto de vista da disciplina. A ferramenta mediu tempo e memória em grafos em forma de grade e apontou uma incoerência: o grafo usa listas de adjacência, mas o `Dijkstra` convertia tudo para a matriz `V x V`, o que esgotava 1 GB de memória com cerca de 20 mil locais (seção 2.4). A primeira sugestão foi um Dijkstra com fila de prioridade; por ser uma mudança maior, foi pedida uma alternativa mais simples, que manteve a estrutura do código: o método `Grafo.preencherAdjacencia` e um relaxamento que percorre só os vizinhos reais. Diferentemente do passo 5, esta alteração muda instruções. Por isso, além dos sete testes, que passaram sem modificação, a nova versão foi comparada com a anterior em 400 grafos aleatórios com pesos inteiros de 0 a 3, escolhidos para provocar muitos empates: as rotas foram idênticas em todos os 139.313 pares de origem e destino.
-
-**Resultados.** Os sete testes automatizados passam e a compilação com `-Xlint:all` não gera avisos. A saída da ferramenta também teve erros, que foram encontrados na revisão: em quatro métodos, o novo Javadoc ficou duplicado com o comentário que já existia e precisou ser unificado; e um comando de terminal para inserir comentários nos testes não alterou nenhum arquivo, o que só foi percebido ao conferir o resultado. Esses casos mostram que a saída de um LLM precisa ser conferida por compilação, testes e leitura do código antes de ser aceita.
+A Inteligência Artificial auxiliou na implementação e na revisão do código, na preparação dos testes e na elaboração das análises. Também ajudou na organização do relatório, das tabelas e dos gráficos. Os tempos apresentados foram medidos em execuções locais do benchmark.
